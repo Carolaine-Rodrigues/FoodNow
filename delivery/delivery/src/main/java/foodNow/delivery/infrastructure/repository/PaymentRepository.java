@@ -1,0 +1,9 @@
+package foodNow.delivery.infrastructure.repository;
+
+import foodNow.delivery.infrastructure.entity.Payment;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.UUID;
+
+public interface PaymentRepository extends JpaRepository<Payment, UUID> {
+}
