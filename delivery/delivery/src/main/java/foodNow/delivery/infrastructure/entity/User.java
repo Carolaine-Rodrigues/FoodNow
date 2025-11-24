@@ -17,17 +17,20 @@ public class User {
     private String name;
     private String email;
     private String password;
-    private String address;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "address_id", nullable = false)
+    private Address address;
     @Enumerated(EnumType.STRING)
     private Role role;
     @CreationTimestamp
     private LocalDateTime dataCreate;
 
+
     public User(){}
 
     public User(UUID id, String name, String email,
-                String password, String address, Role role,
-                LocalDateTime dataCreate) {
+                String password, Role role,
+                LocalDateTime dataCreate, Address address) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -69,11 +72,11 @@ public class User {
         this.password = password;
     }
 
-    public String getAddress() {
+    public Address getAddress() {
         return address;
     }
 
-    public void setAddress(String address) {
+    public void setAddress(Address address) {
         this.address = address;
     }
 
@@ -98,11 +101,11 @@ public class User {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        return Objects.equals(id, user.id) && Objects.equals(name, user.name) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && Objects.equals(address, user.address) && role == user.role && Objects.equals(dataCreate, user.dataCreate);
+        return Objects.equals(id, user.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, email, password, address, role, dataCreate);
+        return Objects.hash(id);
     }
 }

@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -17,27 +18,28 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
    private UUID id;
-    @OneToOne
-    @JoinColumn(name = "restaurant_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_id", nullable = false)
    private Restaurant restaurant;
-    @ManyToOne
-    @JoinColumn(name = "user_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
    private User user;
     @Enumerated(EnumType.STRING)
    private StatusOrder statusOrder;
     @Enumerated(EnumType.STRING)
    private StatusPayment statusPayment;
+    @Column(precision = 10,scale = 2)
    private BigDecimal totalOrder;
    @CreationTimestamp
-   private LocalDateTime dataCreate;
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-   private List<ProductOrder> listProducts;
+   private LocalDateTime createdAt;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+   private List<ProductOrder> listProducts = new ArrayList<>();
 
     public Order(){}
 
     public Order(UUID id, Restaurant restaurant, User user,
                  StatusOrder statusOrder, StatusPayment statusPayment,
-                 BigDecimal totalOrder, LocalDateTime dataCreate,
+                 BigDecimal totalOrder, LocalDateTime createdAt,
                  List<ProductOrder> listProducts) {
         this.id = id;
         this.restaurant = restaurant;
@@ -45,8 +47,17 @@ public class Order {
         this.statusOrder = statusOrder;
         this.statusPayment = statusPayment;
         this.totalOrder = totalOrder;
-        this.dataCreate = dataCreate;
+        this.createdAt = createdAt;
         this.listProducts = listProducts;
+    }
+
+    public void addProductOrder(ProductOrder order){
+        listProducts.add(order);
+        order.setOrder(this);
+    }
+    public void removeProductOrder(ProductOrder order){
+        listProducts.remove(order);
+        order.setOrder(null);
     }
 
     public UUID getId() {
@@ -97,12 +108,12 @@ public class Order {
         this.totalOrder = totalOrder;
     }
 
-    public LocalDateTime getDataCreate() {
-        return dataCreate;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setDataCreate(LocalDateTime dataCreate) {
-        this.dataCreate = dataCreate;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public List<ProductOrder> getListProducts() {
@@ -118,14 +129,11 @@ public class Order {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Order order = (Order) o;
-        return Objects.equals(id, order.id) && Objects.equals(restaurant, order.restaurant)
-                && Objects.equals(user, order.user) && statusOrder == order.statusOrder &&
-                statusPayment == order.statusPayment && Objects.equals(totalOrder, order.totalOrder)
-                && Objects.equals(dataCreate, order.dataCreate) && Objects.equals(listProducts, order.listProducts);
+        return Objects.equals(id, order.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, restaurant, user, statusOrder, statusPayment, totalOrder, dataCreate, listProducts);
+        return Objects.hash(id);
     }
 }

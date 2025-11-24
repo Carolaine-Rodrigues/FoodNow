@@ -1,7 +1,9 @@
 package foodNow.delivery.infrastructure.entity;
 
+import foodNow.delivery.enuns.PaymentMethod;
 import foodNow.delivery.enuns.StatusPayment;
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -16,24 +18,27 @@ public class Payment {
     private UUID id;
     @Enumerated(EnumType.STRING)
     private StatusPayment paymentStatus;
-    @OneToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     private Order order;
-    private String paymentMethod;
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod;
+    @Column(unique = true)
     private String transactionId;
-    private LocalDateTime dataPayment;
+    @CreationTimestamp
+    private LocalDateTime paidAt;
 
 
     public Payment(){}
     public Payment(UUID id, StatusPayment paymentStatus, Order order,
-                   String paymentMethod, String transactionId,
-                   LocalDateTime dataPayment) {
+                   PaymentMethod paymentMethod, String transactionId,
+                   LocalDateTime paidAt) {
         this.id = id;
         this.paymentStatus = paymentStatus;
         this.order = order;
         this.paymentMethod = paymentMethod;
         this.transactionId = transactionId;
-        this.dataPayment = dataPayment;
+        this.paidAt = paidAt;
     }
 
     public UUID getId() {
@@ -60,11 +65,11 @@ public class Payment {
         this.order = order;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String paymentMethod) {
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
 
@@ -76,12 +81,12 @@ public class Payment {
         this.transactionId = transactionId;
     }
 
-    public LocalDateTime getDataPayment() {
-        return dataPayment;
+    public LocalDateTime getPaidAt() {
+        return paidAt;
     }
 
-    public void setDataPayment(LocalDateTime dataPayment) {
-        this.dataPayment = dataPayment;
+    public void setPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
     }
 
     @Override
@@ -89,11 +94,11 @@ public class Payment {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Payment payment = (Payment) o;
-        return Objects.equals(id, payment.id) && paymentStatus == payment.paymentStatus && Objects.equals(order, payment.order) && Objects.equals(paymentMethod, payment.paymentMethod) && Objects.equals(transactionId, payment.transactionId) && Objects.equals(dataPayment, payment.dataPayment);
+        return Objects.equals(id, payment.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, paymentStatus, order, paymentMethod, transactionId, dataPayment);
+        return Objects.hash(id);
     }
 }

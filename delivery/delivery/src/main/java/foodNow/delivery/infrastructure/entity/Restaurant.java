@@ -2,6 +2,7 @@ package foodNow.delivery.infrastructure.entity;
 
 import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -13,21 +14,26 @@ public class Restaurant {
     private Long id;
     private String name;
     private String cnpj;
-    private String address;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "address_id", nullable = false)
+    private Address address;
     private String phone;
     @OneToOne
     @JoinColumn(name = "user_id")
     private User user;
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Product> products;
 
     public Restaurant(){}
 
-    public Restaurant(Long id, String name, String cnpj, String address, String phone, User user) {
+    public Restaurant(Long id, String name, String cnpj, Address address, String phone, User user, List<Product> products) {
         this.id = id;
         this.name = name;
         this.cnpj = cnpj;
         this.address = address;
         this.phone = phone;
         this.user = user;
+        this.products = products;
     }
 
     public Long getId() {
@@ -54,11 +60,11 @@ public class Restaurant {
         this.cnpj = cnpj;
     }
 
-    public String getAddress() {
+    public Address getAddress() {
         return address;
     }
 
-    public void setAddress(String address) {
+    public void setAddress(Address address) {
         this.address = address;
     }
 
@@ -76,6 +82,14 @@ public class Restaurant {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void setProducts(List<Product> products) {
+        this.products = products;
     }
 
     @Override

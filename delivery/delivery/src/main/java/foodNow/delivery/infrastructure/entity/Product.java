@@ -3,6 +3,8 @@ package foodNow.delivery.infrastructure.entity;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -19,17 +21,30 @@ public class Product {
     @ManyToOne
     @JoinColumn(name = "restaurant_id")
     private Restaurant restaurant;
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductIngredientOption> ingredientOptions = new ArrayList<>();
 
     public Product(){}
 
     public Product(Long id, String name, String description,
-                   String image, BigDecimal price, Restaurant restaurant) {
+                   String image, BigDecimal price, Restaurant restaurant,
+                   List<ProductIngredientOption> ingredientOption) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.image = image;
         this.price = price;
         this.restaurant = restaurant;
+        this.ingredientOptions = ingredientOption;
+    }
+
+    public void removeIngredientOption(ProductIngredientOption option){
+        ingredientOptions.remove(option);
+        option.setProduct(null);
+    }
+    public void addIngredientOption(ProductIngredientOption option){
+        ingredientOptions.add(option);
+        option.setProduct(this);
     }
 
     public Long getId() {
@@ -78,6 +93,12 @@ public class Product {
 
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
+    }
+    public List<ProductIngredientOption> getIngredientOptions(){
+        return ingredientOptions;
+    }
+    public void setIngredientOptions(List<ProductIngredientOption> ingredientOptions){
+        this.ingredientOptions =ingredientOptions;
     }
 
     @Override

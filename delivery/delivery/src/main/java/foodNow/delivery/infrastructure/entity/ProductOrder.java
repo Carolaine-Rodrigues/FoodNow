@@ -1,5 +1,6 @@
 package foodNow.delivery.infrastructure.entity;
 
+import foodNow.delivery.infrastructure.entity.key.ProductOrderKey;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -8,13 +9,15 @@ import java.util.Objects;
 @Table(name = "tb_product_order")
 public class ProductOrder {
 
-    @Id
-    @ManyToOne
-    @JoinColumn(name = "order_id")
+    @EmbeddedId
+    private ProductOrderKey id = new ProductOrderKey();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("orderId")
+    @JoinColumn(name = "order_id", nullable = false)
     private Order order;
-    @Id
-    @ManyToOne
-    @JoinColumn(name = "product_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("productId")
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
     private Integer amount;
@@ -56,11 +59,11 @@ public class ProductOrder {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ProductOrder that = (ProductOrder) o;
-        return Objects.equals(order, that.order) && Objects.equals(product, that.product) && Objects.equals(amount, that.amount);
+        return Objects.equals(id, that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(order, product, amount);
+        return Objects.hash(id);
     }
 }
